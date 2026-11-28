@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://dharmikrabadiya.vercel.app/sitemap.xml
+Sitemap: https://dharmikrabadiya.netlify.app/sitemap.xml
