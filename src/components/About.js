@@ -56,29 +56,42 @@ const ScrollWords = ({ text }) => {
 
 const CountUp = ({ to, suffix = "" }) => {
   const ref = useRef(null);
-  const [value, setValue] = useState(0);
+  const [display, setDisplay] = useState(to);
+  const animated = useRef(false);
 
   useEffect(() => {
+    if (animated.current) {
+      setDisplay(to);
+      return;
+    }
     const el = ref.current;
     if (!el) return;
     if (prefersReducedMotion()) {
-      setValue(to);
+      setDisplay(to);
+      animated.current = true;
       return;
     }
     let raf;
+    let cancelled = false;
+    const end = to;
     const io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
-      const start = performance.now();
+      animated.current = true;
+      let start = -1;
       const tick = (now) => {
-        const t = Math.min((now - start) / 1600, 1);
-        setValue(Math.round((1 - Math.pow(1 - t, 3)) * to));
+        if (cancelled) return;
+        if (start < 0) start = now;
+        const t = Math.min(Math.max((now - start) / 1600, 0), 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        setDisplay(Math.round(eased * end));
         if (t < 1) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
     });
     io.observe(el);
     return () => {
+      cancelled = true;
       io.disconnect();
       cancelAnimationFrame(raf);
     };
@@ -86,7 +99,7 @@ const CountUp = ({ to, suffix = "" }) => {
 
   return (
     <span ref={ref}>
-      {value}
+      {display}
       {suffix}
     </span>
   );

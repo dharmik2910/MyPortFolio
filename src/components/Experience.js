@@ -1,104 +1,86 @@
 import React from "react";
-import ExperienceData from "../data/experience";
+import { FiBriefcase } from "react-icons/fi";
+import SectionHeading from "./SectionHeading";
+import { trackSpotlight } from "../lib/scroll";
+import { useContent } from "../lib/ContentContext";
 
 const Experience = () => {
-  return (
-    <section className="py-3 px-3 bg-white mt-4 md:mt-7">
-      <div className="mx-auto max-w-6xl">
-        <div id="experience" className="flex flex-col text-center mb-4 w-full ">
-          <h1 className="text-3xl sm:text-4xl font-medium title-font mb-2">
-            Experience
-          </h1>
-          <p
-            data-aos="zoom-in"
-            data-aos-duration="1000"
-            data-aos-once="false"
-            className="text-lg mx-auto leading-relaxed font-medium text-dark-orange text-center"
-          >
-            Professional Experience
-          </p>
-        </div>
+  const { profile, experience } = useContent();
+  if (profile.showExperience === false || !experience.length) return null;
 
-        <div className="flex flex-col md:grid grid-cols-9 mx-auto text-blue-50">
-          {ExperienceData?.reverse().map((exp, index) => {
-            const isLeft = index % 2 === 0;
-            return isLeft ? (
-              <div
-                key={index}
-                className="flex flex-row-reverse md:contents text-start"
-              >
+  return (
+    <section id="experience" className="relative px-5 py-24 md:px-8 md:py-32">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading index="03" label="Experience" title="Where I've" accent="worked" />
+
+        <div className="relative">
+          {/* Timeline spine */}
+          <div
+            aria-hidden="true"
+            className="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-ember via-cream/15 to-transparent md:left-1/2 md:-translate-x-px"
+          />
+
+          <div className="space-y-12 md:space-y-16">
+            {experience.map((exp, i) => {
+              const isRight = i % 2 !== 0;
+              return (
                 <div
-                  data-aos="zoom-in-up"
-                  data-aos-duration="1500"
-                  data-aos-once="false"
-                  className="bg-slate-100 text-gray-700 col-start-1 col-end-5 p-2.5 md:p-4 rounded-lg my-4 ml-auto shadow-md"
+                  key={i}
+                  data-reveal="up"
+                  style={{ "--d": `${i * 100}ms` }}
+                  className={`relative grid gap-6 md:grid-cols-2 md:gap-16 ${isRight ? "md:direction-rtl" : ""}`}
                 >
-                  <h3 className="text-lg md:text-xl font-semibold mb-1">
-                    {exp.title}
-                  </h3>
-                  <div className="flex flex-col md:flex-row md:items-center justify-between font-medium w-full gap-2 mb-2">
-                    <h4 className="text-base text-gray-500">{exp.company}</h4>
-                    <p className="text-sm md:text-base text-gray-500">
-                      {exp.duration}
-                    </p>
+                  {/* Dot on timeline */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute left-6 top-8 z-10 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-ember bg-ink md:left-1/2"
+                  >
+                    <span className="pulse-dot absolute inset-0 rounded-full bg-ember" />
                   </div>
-                  <div className="flex w-fit mx-auto">
-                    <ul className="pl-3 md:pl-5 list-disc leading-loose max-w-max text-[15px] text-start md:text-base font-medium">
-                      {exp?.description?.map((desc, index) => (
-                        <li key={index} className="mb-1 md:mb-2">
+
+                  {/* Duration label — on the opposite side of the card */}
+                  <div
+                    className={`hidden items-start pt-7 md:flex ${isRight ? "direction-ltr justify-start md:order-2" : "justify-end"}`}
+                  >
+                    <span className="font-mono text-xs uppercase tracking-[0.2em] text-cream-mute">
+                      {exp.duration}
+                    </span>
+                  </div>
+
+                  {/* Card */}
+                  <div
+                    onPointerMove={trackSpotlight}
+                    className={`spotlight ml-14 rounded-3xl border border-cream/10 bg-ink-800/60 p-6 transition-colors duration-500 hover:border-ember/30 md:ml-0 md:p-8 ${isRight ? "direction-ltr md:order-1" : ""}`}
+                  >
+                    <div className="mb-4 flex items-center gap-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-ember/10 text-ember">
+                        <FiBriefcase />
+                      </span>
+                      <div>
+                        <h3 className="font-display text-xl font-bold uppercase tracking-tight text-cream md:text-2xl">
+                          {exp.title}
+                        </h3>
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-cream-dim">
+                          {exp.company}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="mb-4 inline-block font-mono text-[11px] uppercase tracking-[0.2em] text-cream-mute md:hidden">
+                      {exp.duration}
+                    </span>
+                    <ul className="space-y-2.5">
+                      {exp.description?.map((desc, j) => (
+                        <li key={j} className="flex gap-3 text-cream-dim md:text-base">
+                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ember" />
                           {desc}
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
-                <div className="col-start-5 col-end-6 md:mx-auto relative mr-3 md:mr-10">
-                  <div className="h-full w-4 flex items-center justify-center">
-                    <div className="h-full w-[3px] bg-dark-orange/50"></div>
-                  </div>
-                  <div className="w-4 h-4 absolute top-4 rounded-full bg-dark-orange shadow">
-                    <div className="h-full w-full bg-dark-orange/30 animate-pulse scale-150 rounded-full"></div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div key={index} className="flex md:contents text-start">
-                <div className="col-start-5 col-end-6 md:mx-auto relative mr-3 md:mr-10">
-                  <div className="h-full w-4 flex items-center justify-center">
-                    <div className="h-full w-[3px] bg-dark-orange/50"></div>
-                  </div>
-                  <div className="w-4 h-4 absolute top-4 rounded-full bg-dark-orange shadow">
-                    <div className="h-full w-full bg-dark-orange/30 animate-pulse scale-150 rounded-full"></div>
-                  </div>
-                </div>
-                <div
-                  data-aos="zoom-in-up"
-                  data-aos-duration="1500"
-                  data-aos-once="false"
-                  className="bg-slate-100 text-gray-700 col-start-6 col-end-10 p-2.5 md:p-4 rounded-lg my-4 mr-auto shadow-md"
-                >
-                  <h3 className="text-lg md:text-xl font-semibold mb-1">
-                    {exp.title}
-                  </h3>
-                  <div className="flex flex-col md:flex-row md:items-center justify-between text-gray-500 font-medium w-full gap-2 mb-2">
-                    <h4 className="text-base text-gray-500">{exp.company}</h4>
-                    <p className="text-sm md:text-base text-gray-500">
-                      {exp.duration}
-                    </p>
-                  </div>
-                  <div className="flex w-fit mx-auto">
-                    <ul className="pl-3 md:pl-5 list-disc leading-loose max-w-max text-[15px] text-start md:text-base font-medium">
-                      {exp?.description?.map((desc, index) => (
-                        <li key={index} className="mb-1 md:mb-2">
-                          {desc}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

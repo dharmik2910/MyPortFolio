@@ -9,6 +9,7 @@ import Marquee from "./components/Marquee";
 import Navbar from "./components/Navbar";
 import Preloader from "./components/Preloader";
 import Profile from "./components/Profile";
+import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import ScrollToTopButton from "./components/ScrollToTop";
 import Skills from "./components/Skills";
@@ -80,6 +81,7 @@ function App() {
         />
         <About />
         <Skills />
+        <Experience />
         <Projects />
         <Contact />
       </main>

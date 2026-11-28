@@ -178,19 +178,25 @@ const Projects = () => {
   const target = useRef({ x: -9999, y: -9999 });
   const raf = useRef(0);
 
-  // Ease the preview toward the cursor and tilt it with horizontal speed.
+  // Ease the preview toward the cursor with 3D perspective tilt.
   useEffect(() => {
     if (active < 0) return undefined;
     const snap = prefersReducedMotion();
     const cur = { ...target.current };
+    const vel = { x: 0, y: 0 };
     const tick = () => {
       const t = target.current;
-      const k = snap ? 1 : 0.14;
-      const dx = (t.x - cur.x) * k;
-      cur.x += dx;
+      const k = snap ? 1 : 0.12;
+      const prevX = cur.x;
+      const prevY = cur.y;
+      cur.x += (t.x - cur.x) * k;
       cur.y += (t.y - cur.y) * k;
-      const r = snap ? 0 : Math.max(-8, Math.min(8, dx * 0.25));
-      if (previewRef.current) previewRef.current.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) rotate(${r}deg)`;
+      vel.x = cur.x - prevX;
+      vel.y = cur.y - prevY;
+      const rotateY = snap ? 0 : Math.max(-15, Math.min(15, vel.x * 0.6));
+      const rotateX = snap ? 0 : Math.max(-10, Math.min(10, -vel.y * 0.4));
+      if (previewRef.current)
+        previewRef.current.style.transform = `perspective(800px) translate3d(${cur.x}px, ${cur.y}px, 0) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
       raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
@@ -209,7 +215,7 @@ const Projects = () => {
     <section id="projects" className="relative px-5 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading index="03" label="Projects" title="Selected" accent="works" />
+          <SectionHeading index="04" label="Projects" title="Selected" accent="works" />
           <p data-reveal="fade" className="mb-14 max-w-xs text-cream-dim md:mb-20">
             A mix of full-stack products, AI experiments and polished frontends — each one live and open source.
           </p>

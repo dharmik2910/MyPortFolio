@@ -176,6 +176,58 @@ const place = (v) => {
   return parts.length ? `${parts.join(", ")}, ${country}` : country;
 };
 
+const PAGE_SIZES = [10, 25, 50];
+
+const Pagination = ({ page, pageSize, total, onChange, onPageSize }) => {
+  const pages = Math.ceil(total / pageSize);
+  if (total === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-4 text-sm">
+      <div className="flex items-center gap-2 text-cream-mute">
+        <span>Rows per page:</span>
+        {PAGE_SIZES.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => onPageSize(s)}
+            className={`rounded-lg px-2.5 py-1 transition ${
+              s === pageSize
+                ? "bg-cream/10 text-cream"
+                : "text-cream-dim hover:text-cream"
+            }`}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-1">
+        <span className="mr-2 text-cream-mute">
+          {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
+        </span>
+        <button
+          type="button"
+          onClick={() => onChange(page - 1)}
+          disabled={page === 1}
+          className="rounded-lg border border-cream/10 px-3 py-1 text-cream-dim transition hover:text-cream disabled:opacity-30"
+        >
+          ‹ Prev
+        </button>
+        <span className="flex items-center px-3 font-mono text-xs text-cream-dim">
+          {page} / {pages}
+        </span>
+        <button
+          type="button"
+          onClick={() => onChange(page + 1)}
+          disabled={page === pages}
+          className="rounded-lg border border-cream/10 px-3 py-1 text-cream-dim transition hover:text-cream disabled:opacity-30"
+        >
+          Next ›
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const VisitorsAdmin = () => {
   const { theme } = useTheme();
   const color = BAR[theme] || BAR.dark;
@@ -183,12 +235,15 @@ const VisitorsAdmin = () => {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const load = useCallback(async () => {
     setBusy(true);
     setError("");
     try {
       setData(await api("visits", { query: { days } }));
+      setPage(1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -211,6 +266,7 @@ const VisitorsAdmin = () => {
 
   const { totals, daily, countries, referrers, devices, browsers, recent } = data;
   const rangeLabel = `Last ${days} days`;
+  const pageRows = recent.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <div className="space-y-6">
@@ -277,7 +333,7 @@ const VisitorsAdmin = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-cream/5">
-              {recent.map((v) => (
+              {pageRows.map((v) => (
                 <tr key={v.id} className="text-cream-dim">
                   <td className="whitespace-nowrap px-4 py-3" title={new Date(v.created_at).toLocaleString("en-IN")}>
                     {timeAgo(v.created_at)}
@@ -314,6 +370,13 @@ const VisitorsAdmin = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={recent.length}
+          onChange={setPage}
+          onPageSize={(s) => { setPageSize(s); setPage(1); }}
+        />
       </Card>
     </div>
   );

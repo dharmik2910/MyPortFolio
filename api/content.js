@@ -20,6 +20,7 @@ module.exports = route({
       profile: byKey.profile || {},
       about: byKey.about || {},
       contact: byKey.contact || {},
+      experience: byKey.experience || [],
       projects,
       skills,
     };

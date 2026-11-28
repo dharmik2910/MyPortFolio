@@ -46,7 +46,7 @@ export const ProfileForm = ({ value, onSaved }) => {
             />
             <Toggle
               label="Available for work"
-              hint="Shows the green “Available for work” badge in the hero."
+              hint='Shows the green "Available for work" badge in the hero.'
               checked={draft.available}
               onChange={set("available")}
             />

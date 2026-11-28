@@ -19,6 +19,7 @@ const validators = {
     info: strings(v.info, "Intro lines", { max: 300 }),
     resume: url(v.resume, { field: "Resume link" }),
     available: Boolean(v.available),
+    showExperience: v.showExperience !== false,
   }),
   about: (v) => ({
     statement: str(v.statement, { field: "Statement", max: 400 }),
@@ -28,6 +29,13 @@ const validators = {
       text: str(s?.text, { field: "Service text", max: 300 }),
     })),
   }),
+  experience: (v) =>
+    list(Array.isArray(v) ? v : [], "Experience", 20).map((e) => ({
+      title: str(e?.title, { field: "Job title", required: true, max: 120 }),
+      company: str(e?.company, { field: "Company", required: true, max: 120 }),
+      duration: str(e?.duration, { field: "Duration", required: true, max: 60 }),
+      description: strings(e?.description || [], "Bullets", { max: 500 }),
+    })),
   contact: (v) => ({
     email: str(v.email, { field: "Email", required: true, max: 200 }),
     phone: str(v.phone, { field: "Phone", max: 40 }),
@@ -45,7 +53,7 @@ module.exports = route(
       const { key, value } = body(req);
       const validate = validators[key];
       if (!validate) throw new HttpError(400, "Unknown settings key");
-      if (!value || typeof value !== "object") throw new HttpError(400, "value must be an object");
+      if (value == null || (typeof value !== "object" && !Array.isArray(value))) throw new HttpError(400, "value must be an object or array");
       const clean = validate(value);
       await getSql()`
         INSERT INTO settings (key, value, updated_at) VALUES (${key}, ${JSON.stringify(clean)}::jsonb, now())

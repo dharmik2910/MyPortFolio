@@ -71,7 +71,7 @@ const Contact = () => {
   return (
     <section id="contact" className="relative px-5 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading index="04" label="Contact" title="Let's work" accent="together" />
+        <SectionHeading index="05" label="Contact" title="Let's work" accent="together" />
 
         <div className="grid gap-16 lg:grid-cols-12">
           {/* Details */}

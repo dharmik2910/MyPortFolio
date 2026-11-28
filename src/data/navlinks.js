@@ -12,6 +12,10 @@ const Navlinks = [
     link: "skills",
   },
   {
+    title: "Experience",
+    link: "experience",
+  },
+  {
     title: "Projects",
     link: "projects",
   },

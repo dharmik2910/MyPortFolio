@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
-  FiArrowUpRight, FiBriefcase, FiCpu, FiEye, FiGrid, FiInbox, FiLock, FiLogOut, FiPhone, FiUser, FiFileText,
+  FiArrowUpRight, FiBriefcase, FiClock, FiCpu, FiEye, FiGrid, FiInbox, FiLock, FiLogOut, FiPhone, FiUser, FiFileText,
 } from "react-icons/fi";
 import { api, getToken, setToken, UNAUTHORIZED_EVENT } from "./api";
 import { useTheme } from "../lib/theme";
@@ -12,6 +12,8 @@ import ProjectsAdmin from "./ProjectsAdmin";
 import SkillsAdmin from "./SkillsAdmin";
 import MessagesAdmin, { formatDate } from "./MessagesAdmin";
 import VisitorsAdmin from "./VisitorsAdmin";
+import ExperienceAdmin from "./ExperienceAdmin";
+import ExperienceData from "../data/experience";
 
 const SECTIONS = [
   { id: "dashboard", label: "Dashboard", icon: FiGrid },
@@ -19,6 +21,7 @@ const SECTIONS = [
   { id: "messages", label: "Inbox", icon: FiInbox },
   { id: "projects", label: "Projects", icon: FiBriefcase },
   { id: "skills", label: "Skills", icon: FiCpu },
+  { id: "experience", label: "Experience", icon: FiClock },
   { id: "profile", label: "Profile", icon: FiUser },
   { id: "about", label: "About", icon: FiFileText },
   { id: "contact", label: "Contact", icon: FiPhone },
@@ -29,6 +32,7 @@ const normalize = (raw) => ({
   profile: { name: "", img: "", resume: "", available: true, ...raw.profile, professions: raw.profile?.professions || [], info: raw.profile?.info || [] },
   about: { statement: "", ...raw.about, description: raw.about?.description || [], services: raw.about?.services || [] },
   contact: { email: "", phone: "", address: "", ...raw.contact, links: raw.contact?.links || [] },
+  experience: Array.isArray(raw.experience) && raw.experience.length ? raw.experience : ExperienceData,
   projects: raw.projects || [],
   skills: raw.skills || [],
 });
@@ -226,7 +230,30 @@ const Shell = ({ onLogout }) => {
             <Button onClick={load}>Retry</Button>
           </Card>
         )}
-        {!data && !error && <p className="text-cream-dim">Loading…</p>}
+        {!data && !error && (
+          <div className="space-y-6 animate-pulse">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="rounded-3xl border border-cream/10 bg-ink-800/70 p-5">
+                  <div className="h-10 w-16 rounded-lg bg-cream/10" />
+                  <div className="mt-3 h-3 w-20 rounded bg-cream/5" />
+                </div>
+              ))}
+            </div>
+            <div className="grid gap-6 xl:grid-cols-2">
+              {[1, 2].map((i) => (
+                <div key={i} className="rounded-3xl border border-cream/10 bg-ink-800/70 p-6">
+                  <div className="h-5 w-32 rounded bg-cream/10" />
+                  <div className="mt-6 space-y-3">
+                    {[1, 2, 3].map((j) => (
+                      <div key={j} className="h-16 rounded-2xl bg-cream/5" />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {data && (
           <>
             {section === "dashboard" && <Dashboard data={data} messages={messages} visits={visits} go={go} />}
@@ -234,6 +261,7 @@ const Shell = ({ onLogout }) => {
             {section === "messages" && <MessagesAdmin messages={messages} setMessages={setMessages} />}
             {section === "projects" && <ProjectsAdmin projects={data.projects} setProjects={setList("projects")} />}
             {section === "skills" && <SkillsAdmin skills={data.skills} setSkills={setList("skills")} />}
+            {section === "experience" && <ExperienceAdmin experience={data.experience} setExperience={setList("experience")} profile={data.profile} onProfileSaved={onSettingsSaved} />}
             {section === "profile" && <ProfileForm value={data.profile} onSaved={onSettingsSaved} />}
             {section === "about" && <AboutForm value={data.about} onSaved={onSettingsSaved} />}
             {section === "contact" && <ContactForm value={data.contact} onSaved={onSettingsSaved} />}

@@ -15,43 +15,50 @@ const SplitChars = ({ text, base = 0, className = "" }) => (
   </span>
 );
 
-// Vertically cycles through professions; a cloned first item makes the loop seamless.
-const RotatingWords = ({ words }) => {
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
+
+const ScrambleText = ({ words }) => {
   const [index, setIndex] = useState(0);
-  const [animate, setAnimate] = useState(true);
+  const [display, setDisplay] = useState(words[0] || "");
+  const rafRef = useRef(null);
 
   useEffect(() => {
     if (words.length < 2) return;
-    const id = setInterval(() => {
-      setAnimate(true);
-      setIndex((i) => i + 1);
-    }, 2600);
+    const id = setInterval(() => setIndex((i) => (i + 1) % words.length), 3200);
     return () => clearInterval(id);
   }, [words.length]);
 
   useEffect(() => {
-    if (index === words.length) {
-      const t = setTimeout(() => {
-        setAnimate(false);
-        setIndex(0);
-      }, 800);
-      return () => clearTimeout(t);
-    }
-  }, [index, words.length]);
+    const target = words[index];
+    const len = target.length;
+    let frame = 0;
+    const totalFrames = len * 2 + 10;
 
-  const list = [...words, words[0]];
+    const tick = () => {
+      frame++;
+      const resolved = Math.floor((frame / totalFrames) * len);
+      const result = target
+        .split("")
+        .map((ch, i) => (i < resolved ? ch : CHARS[Math.floor(Math.random() * CHARS.length)]))
+        .join("");
+      setDisplay(result);
+      if (frame < totalFrames) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [index, words]);
+
   return (
-    <span className="relative inline-flex h-[1.25em] overflow-hidden align-bottom">
-      <span
-        className={`flex flex-col ${animate ? "transition-transform duration-700 ease-expo" : ""}`}
-        style={{ transform: `translateY(-${index * 1.25}em)` }}
-      >
-        {list.map((w, i) => (
-          <span key={i} className="h-[1.25em] leading-[1.25em] text-ember" aria-hidden={i !== index % words.length}>
-            {w}
-          </span>
-        ))}
-      </span>
+    <span className="inline-block text-ember" aria-label={words[index]}>
+      {display.split("").map((ch, i) => (
+        <span
+          key={i}
+          className={i < words[index].length && display[i] === words[index][i] ? "" : "opacity-60"}
+          style={{ fontVariantNumeric: "tabular-nums" }}
+        >
+          {ch}
+        </span>
+      ))}
     </span>
   );
 };
@@ -146,7 +153,7 @@ const Profile = () => {
               <SocialHandles />
             </div>
             <p className="hero-fade mt-6 font-display text-2xl font-semibold md:mt-0 md:text-3xl" style={{ "--d": "1000ms" }}>
-              <RotatingWords words={ProfileData.professions} />
+              <ScrambleText words={ProfileData.professions} />
             </p>
             {ProfileData.info?.map((item, index) => (
               <p
@@ -173,7 +180,22 @@ const Profile = () => {
         </div>
       </div>
 
-      {/* Rotating scroll badge */}
+      {/* Mobile scroll indicator */}
+      <button
+        onClick={() => scrollToSection("about")}
+        aria-label="Scroll to About"
+        className="hero-fade absolute bottom-8 left-1/2 z-10 -translate-x-1/2 lg:hidden"
+        style={{ "--d": "1500ms" }}
+      >
+        <span className="flex flex-col items-center gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-cream-mute">Scroll</span>
+          <span className="flex h-9 w-5 items-start justify-center rounded-full border border-cream/25 p-1.5">
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ember" />
+          </span>
+        </span>
+      </button>
+
+      {/* Rotating scroll badge — desktop */}
       <button
         onClick={() => scrollToSection("about")}
         aria-label="Scroll to About"

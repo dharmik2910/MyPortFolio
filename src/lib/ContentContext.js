@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import ProfileData from "../data/profile";
 import AboutData from "../data/about";
 import ContactData from "../data/contact";
+import ExperienceData from "../data/experience";
 import ProjectsData from "../data/projects";
 import SkillsData from "../data/skills";
 import { loadIcons } from "./iconsCore";
@@ -13,6 +14,7 @@ export const DEFAULT_CONTENT = {
   profile: ProfileData,
   about: AboutData,
   contact: ContactData,
+  experience: ExperienceData,
   projects: ProjectsData,
   skills: SkillsData,
 };
@@ -21,6 +23,7 @@ const withFallbacks = (data) => ({
   profile: { ...ProfileData, ...data.profile, img: data.profile?.img || DEFAULT_PHOTO },
   about: { ...AboutData, ...data.about },
   contact: { ...ContactData, ...data.contact },
+  experience: Array.isArray(data.experience) && data.experience.length ? data.experience : ExperienceData,
   projects: Array.isArray(data.projects) ? data.projects : ProjectsData,
   skills: Array.isArray(data.skills) ? data.skills : SkillsData,
 });

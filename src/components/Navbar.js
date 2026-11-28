@@ -6,7 +6,9 @@ import { useContent } from "../lib/ContentContext";
 import ThemeToggle from "./ThemeToggle";
 
 const Navbar = () => {
-  const { profile: ProfileData, contact: ContactData } = useContent();
+  const { profile: ProfileData, contact: ContactData, experience } = useContent();
+  const showExperience = ProfileData.showExperience !== false && experience.length > 0;
+  const links = showExperience ? Navlinks : Navlinks.filter((l) => l.link !== "experience");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [active, setActive] = useState("home");
   const [hidden, setHidden] = useState(false);
@@ -29,7 +31,7 @@ const Navbar = () => {
 
   // Track which section is in view
   useEffect(() => {
-    const sections = Navlinks.map((l) => document.getElementById(l.link)).filter(Boolean);
+    const sections = links.map((l) => document.getElementById(l.link)).filter(Boolean);
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
@@ -95,7 +97,7 @@ const Navbar = () => {
               className="absolute top-1.5 bottom-1.5 rounded-full bg-cream transition-all duration-500 ease-expo"
               style={{ left: indicator.left, width: indicator.width }}
             />
-            {Navlinks.map((item) => (
+            {links.map((item) => (
               <button
                 key={item.link}
                 ref={(el) => (linkRefs.current[item.link] = el)}
@@ -149,7 +151,7 @@ const Navbar = () => {
         aria-hidden={!isMenuOpen}
       >
         <nav className="flex flex-col gap-2" aria-label="Mobile">
-          {Navlinks.map((item, i) => (
+          {links.map((item, i) => (
             <div key={item.link} className="overflow-hidden">
               <button
                 tabIndex={isMenuOpen ? 0 : -1}

@@ -2,7 +2,7 @@ const crypto = require("crypto");
 const { getSql } = require("./_lib/db");
 const { route, body, str } = require("./_lib/http");
 
-const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|lighthouse|headless|curl|wget|python|axios|node-fetch/i;
+const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|lighthouse|headless|curl|wget|python|axios|node-fetch|gptbot|claudebot|anthropic|semrushbot|ahrefsbot|mj12bot|dotbot|petalbot|yandex|baiduspider|duckduckbot|bingpreview|applebot|googleother|vercelbot|uptimerobot|pingdom|site24x7|datadome|go-http-client|okhttp|java\/|ruby|php\/|cfnetwork|darwin\/|vercel edge/i;
 
 const header = (req, name) => {
   const v = req.headers[name] ?? req.headers[name.toLowerCase()];
@@ -61,6 +61,32 @@ const visitorId = (req, given) => {
   return "h-" + crypto.createHash("sha256").update(`${ip}|${header(req, "user-agent")}|${salt}`).digest("hex").slice(0, 24);
 };
 
+const REFERRER_MAP = {
+  "com.linkedin.android": "LinkedIn",
+  "com.linkedin.ios": "LinkedIn",
+  "linkedin.com": "LinkedIn",
+  "com.google.android.gm": "Gmail",
+  "mail.google.com": "Gmail",
+  "m.facebook.com": "Facebook",
+  "l.facebook.com": "Facebook",
+  "facebook.com": "Facebook",
+  "t.co": "Twitter/X",
+  "twitter.com": "Twitter/X",
+  "x.com": "Twitter/X",
+  "instagram.com": "Instagram",
+  "l.instagram.com": "Instagram",
+  "github.com": "GitHub",
+  "wa.me": "WhatsApp",
+};
+
+const normalizeReferrer = (ref) => {
+  if (!ref) return "";
+  for (const [key, label] of Object.entries(REFERRER_MAP)) {
+    if (ref.includes(key)) return label;
+  }
+  return ref;
+};
+
 const RANGES = { 7: 7, 30: 30, 90: 90 };
 
 module.exports = route(
@@ -68,15 +94,21 @@ module.exports = route(
     // Public: one call per browser session from the site (see src/lib/track.js).
     POST: async (req) => {
       const ua = header(req, "user-agent");
-      if (!ua || BOT_UA.test(ua)) return { ok: true };
+      if (!ua || ua.length < 20 || BOT_UA.test(ua)) return { ok: true };
       const b = body(req);
       const { browser, os, type } = device(ua);
       const { country, region, city } = geo(req);
       const path = str(b.path, { max: 200 }) || "/";
-      const referrer = str(b.referrer, { max: 200 }).toLowerCase();
-      await getSql()`
+      const referrer = normalizeReferrer(str(b.referrer, { max: 200 }).toLowerCase());
+      const vid = visitorId(req, b.vid);
+      const sql = getSql();
+      const [recent] = await sql`
+        SELECT 1 FROM visits WHERE visitor_id = ${vid}
+        AND created_at > now() - interval '30 minutes' LIMIT 1`;
+      if (recent) return { ok: true };
+      await sql`
         INSERT INTO visits (visitor_id, path, referrer, country, region, city, device, browser, os)
-        VALUES (${visitorId(req, b.vid)}, ${path}, ${referrer}, ${country.slice(0, 8)}, ${region.slice(0, 80)},
+        VALUES (${vid}, ${path}, ${referrer}, ${country.slice(0, 8)}, ${region.slice(0, 80)},
                 ${city.slice(0, 80)}, ${type}, ${browser}, ${os})`;
       return { ok: true };
     },
